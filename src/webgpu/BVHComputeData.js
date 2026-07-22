@@ -372,10 +372,11 @@ export class BVHComputeData {
 		const bvhNodesBuffer = new ArrayBuffer( bvhNodesBufferLength );
 
 		// pack each unique geometry ( index + attributes ) once, recording its triangle base so the
-		// referenced subtrees' leaves can be rebased into it
+		// referenced subtrees' leaves can be rebased into it. A non-indirect bvh built over a sub-range
+		// stores absolute leaf offsets, so shift the base back by the range's triangle start.
 		bvhInfo.forEach( info => {
 
-			info.geometryOffset = indexOffset / 3;
+			info.geometryOffset = indexOffset / 3 - ( info.bvh.indirect ? 0 : info.range.start / 3 );
 			appendIndexData( info.bvh, info.range, attributesOffset, indexOffset, indexBuffer );
 			appendGeometryData( info.bvh, info.range, attributesOffset, attributesBuffer, attributeStruct, this );
 
